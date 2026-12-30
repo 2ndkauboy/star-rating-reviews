@@ -22,6 +22,7 @@ class AdminColumns {
 		add_filter( 'manage_edit-comments_sortable_columns', [ $this, 'make_rating_column_sortable' ] );
 		add_action( 'restrict_manage_comments', [ $this, 'render_rating_filter_dropdown' ] );
 		add_action( 'pre_get_comments', [ $this, 'apply_rating_sort_and_filter' ] );
+		add_filter( 'admin_comment_types_dropdown', [ $this, 'add_reviews_to_type_dropdown' ] );
 		add_filter( 'submenu_file', [ $this, 'highlight_reviews_submenu' ] );
 
 		add_filter( 'comments_clauses', [ $this, 'exclude_from_all_comments' ], 10, 2 );
@@ -42,6 +43,23 @@ class AdminColumns {
 			'moderate_comments',
 			'edit-comments.php?comment_type=' . SRR_COMMENT_TYPE
 		);
+	}
+
+	/**
+	 * Add "Reviews" as a selectable option in the native "Filter by comment type" dropdown.
+	 *
+	 * Without this, that dropdown only ever offers "All comment types" or "Comments" (core hardcodes
+	 * just those two), so submitting it from the Reviews view would silently reset `comment_type` to
+	 * empty — wiping the filter that scopes the rating sort/filter and the "All Comments" exclusion.
+	 *
+	 * @param string[] $types Comment type labels, keyed by type slug.
+	 *
+	 * @return string[]
+	 */
+	public function add_reviews_to_type_dropdown( $types ) {
+		$types[ SRR_COMMENT_TYPE ] = __( 'Reviews', 'star-rating-reviews' );
+
+		return $types;
 	}
 
 	/**

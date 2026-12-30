@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T23:06:29+01:00\n"
+"POT-Creation-Date: 2026-12-30T23:18:57+01:00\n"
 "Project-Id-Version: Star Rating Reviews 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/star-rating-reviews\n"
 "X-Domain: star-rating-reviews\n"
@@ -39,23 +39,24 @@ msgstr ""
 msgid "https://kau-boys.de"
 msgstr ""
 
-#: src/lib/AdminColumns.php:40
 #: src/lib/AdminColumns.php:41
+#: src/lib/AdminColumns.php:42
+#: src/lib/AdminColumns.php:60
 #: src/lib/ReviewsPageTemplate.php:33
 msgid "Reviews"
 msgstr ""
 
-#: src/lib/AdminColumns.php:67
-#: src/lib/AdminColumns.php:271
-#: src/lib/AdminColumns.php:290
+#: src/lib/AdminColumns.php:85
+#: src/lib/AdminColumns.php:289
+#: src/lib/AdminColumns.php:308
 msgid "Rating"
 msgstr ""
 
-#: src/lib/AdminColumns.php:113
+#: src/lib/AdminColumns.php:131
 msgid "Filter by rating"
 msgstr ""
 
-#: src/lib/AdminColumns.php:115
+#: src/lib/AdminColumns.php:133
 msgid "All ratings"
 msgstr ""
 
