@@ -80,4 +80,30 @@ class Helpers {
 
 		return $markup;
 	}
+
+	/**
+	 * Show only the first paragraph(s) of a block of paragraph-wrapped HTML, with the rest collapsed
+	 * into a native `<details>`/`<summary>` "Show more" disclosure (no JS required).
+	 *
+	 * @param string $html             HTML already wrapped in `<p>` tags (e.g. via `wpautop()`).
+	 * @param int    $visible_paragraphs Number of leading paragraphs to always show.
+	 *
+	 * @return string
+	 */
+	public static function make_expandable( $html, $visible_paragraphs = 1 ) {
+		preg_match_all( '/<p[^>]*>.*?<\/p>/s', $html, $matches );
+		$paragraphs = $matches[0];
+
+		if ( count( $paragraphs ) <= $visible_paragraphs ) {
+			return $html;
+		}
+
+		$visible_html = implode( '', array_slice( $paragraphs, 0, $visible_paragraphs ) );
+		$hidden_html  = implode( '', array_slice( $paragraphs, $visible_paragraphs ) );
+
+		return $visible_html
+			. '<details class="srr-show-more"><summary>' . esc_html__( 'Show more', 'star-rating-reviews' ) . '</summary>'
+			. $hidden_html
+			. '</details>';
+	}
 }

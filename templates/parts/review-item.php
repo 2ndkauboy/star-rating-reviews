@@ -33,7 +33,7 @@ $rating = Helpers::get_rating( $review->comment_ID );
 	</time>
 
 	<blockquote class="srr-review__text" itemprop="reviewBody">
-		<?php echo wp_kses_post( wpautop( get_comment_text( $review ) ) ); ?>
+		<?php echo Helpers::make_expandable( wp_kses_post( wpautop( get_comment_text( $review ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</blockquote>
 
 	<meta itemprop="reviewRating" content="<?php echo esc_attr( $rating ); ?>" />

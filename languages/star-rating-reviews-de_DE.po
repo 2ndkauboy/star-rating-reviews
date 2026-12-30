@@ -134,3 +134,7 @@ msgstr "Nach Bewertung filtern"
 #: src/lib/AdminColumns.php:115
 msgid "All ratings"
 msgstr "Alle Bewertungen"
+
+#: src/lib/Helpers.php:113
+msgid "Show more"
+msgstr "Mehr anzeigen"

@@ -104,3 +104,18 @@
 	flex: 0 0 2em;
 	text-align: right;
 }
+
+.srr-show-more > summary {
+	cursor: pointer;
+	color: #e4b429;
+	font-weight: bold;
+	list-style: none;
+}
+
+.srr-show-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.srr-show-more > summary:hover {
+	text-decoration: underline;
+}
