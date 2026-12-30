@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "srr/rating-summary",
+	"title": "Rating Summary",
+	"description": "Shows the average rating and a breakdown by star count.",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"textdomain": "star-rating-reviews",
+	"attributes": {
+		"postId": {
+			"type": "number",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"render": "file:./render.php",
+	"editorScript": "srr-blocks-editor"
+}

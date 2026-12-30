@@ -1,0 +1,106 @@
+.srr-star-rating {
+	display: inline-flex;
+	flex-direction: row-reverse;
+	font-size: 1.5em;
+}
+
+.srr-star-rating input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.srr-star-rating label {
+	cursor: pointer;
+	color: #ccc;
+}
+
+.srr-star-rating label::before {
+	content: "★";
+}
+
+.srr-star-rating input:checked ~ label,
+.srr-star-rating label:hover,
+.srr-star-rating label:hover ~ label {
+	color: #e4b429;
+}
+
+.srr-review {
+	margin-bottom: 2em;
+}
+
+.srr-review__author {
+	display: block;
+	font-weight: bold;
+}
+
+.srr-review__date {
+	display: block;
+	color: #767676;
+	font-size: 0.9em;
+}
+
+.srr-star--filled {
+	color: #e4b429;
+}
+
+.srr-star--empty {
+	color: #ccc;
+}
+
+.srr-rating-summary {
+	margin-bottom: 2em;
+}
+
+.srr-rating-summary__average {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5em;
+	font-size: 1.1em;
+}
+
+.srr-rating-summary__average-value {
+	font-size: 1.5em;
+	font-weight: bold;
+}
+
+.srr-rating-summary__stars {
+	font-size: 1.2em;
+}
+
+.srr-rating-summary__breakdown {
+	list-style: none;
+	margin: 1em 0 0;
+	padding: 0;
+	max-width: 20em;
+}
+
+.srr-rating-summary__breakdown-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	margin-bottom: 0.25em;
+}
+
+.srr-rating-summary__breakdown-label {
+	flex: 0 0 5em;
+}
+
+.srr-rating-summary__breakdown-bar {
+	flex: 1 1 auto;
+	height: 0.8em;
+	background: #eee;
+	border-radius: 0.4em;
+	overflow: hidden;
+}
+
+.srr-rating-summary__breakdown-bar-fill {
+	display: block;
+	height: 100%;
+	background: #e4b429;
+}
+
+.srr-rating-summary__breakdown-count {
+	flex: 0 0 2em;
+	text-align: right;
+}

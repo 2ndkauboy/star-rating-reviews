@@ -1,0 +1,157 @@
+# Copyright (C) 2026 Bernhard Kau
+# This file is distributed under the GPLv3.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-29T13:58:25+01:00\n"
+"Project-Id-Version: Star Rating Reviews 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/star-rating-reviews\n"
+"X-Domain: star-rating-reviews\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: star-rating-reviews.php:10
+msgid "Star Rating Reviews"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: star-rating-reviews.php:11
+msgid "https://github.com/2ndkauboy/star-rating-reviews"
+msgstr ""
+
+#. Description of the plugin
+#: star-rating-reviews.php:12
+msgid "Collect client reviews with a 1-5 star rating via a moderated comment form, and display them as a recent-reviews teaser or on a dedicated reviews page."
+msgstr ""
+
+#. Author of the plugin
+#: star-rating-reviews.php:14
+msgid "Bernhard Kau"
+msgstr ""
+
+#. Author URI of the plugin
+#: star-rating-reviews.php:15
+msgid "https://kau-boys.de"
+msgstr ""
+
+#: src/lib/AdminColumns.php:30
+#: src/lib/AdminColumns.php:31
+#: src/lib/ReviewsPageTemplate.php:33
+msgid "Reviews"
+msgstr ""
+
+#: src/lib/AdminColumns.php:51
+msgid "Rating"
+msgstr ""
+
+#: src/lib/RatingField.php:37
+#: src/lib/RatingField.php:38
+msgid "Your Rating"
+msgstr ""
+
+#. translators: %d: number of stars.
+#: src/lib/RatingField.php:45
+#: templates/parts/rating-summary.php:39
+#, php-format
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/lib/RatingField.php:93
+msgid "Leave a Review"
+msgstr ""
+
+#: src/lib/RatingField.php:94
+msgid "Submit Review"
+msgstr ""
+
+#: src/lib/RatingField.php:95
+msgid "Your Review"
+msgstr ""
+
+#: src/lib/RatingField.php:96
+msgid "Your review will be checked before it is published."
+msgstr ""
+
+#: src/lib/ReviewCommentType.php:34
+msgid "Star rating (1-5) given with a review."
+msgstr ""
+
+#: src/lib/ReviewCommentType.php:73
+msgid "Please choose a star rating between 1 and 5 for your review."
+msgstr ""
+
+#: src/lib/ReviewCommentType.php:74
+msgid "Comment Submission Failure"
+msgstr ""
+
+#: star-rating-reviews.php:59
+msgid "Star Rating Reviews requires PHP version 7.4 or higher to function properly. Please upgrade PHP or deactivate Star Rating Reviews."
+msgstr ""
+
+#: star-rating-reviews.php:68
+msgid "Star Rating Reviews is missing the Composer autoloader file. Please run `composer install` in the root folder of the plugin or use a release version including the `vendor` folder."
+msgstr ""
+
+#: templates/page-reviews.php:49
+msgid "Reviews are currently closed."
+msgstr ""
+
+#. translators: %d: number of reviews.
+#: templates/parts/rating-summary.php:26
+#, php-format
+msgid "%d Review"
+msgid_plural "%d Reviews"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of stars, 1-5.
+#: templates/parts/review-item.php:21
+#, php-format
+msgid "%d out of 5 stars"
+msgid_plural "%d out of 5 stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/blocks.js:32
+#: assets/js/blocks.js:68
+msgid "Settings"
+msgstr ""
+
+#: assets/js/blocks.js:34
+msgid "Number of reviews"
+msgstr ""
+
+#: assets/js/blocks.js:70
+msgid "Post ID (0 = entire site)"
+msgstr ""
+
+#: assets/js/blocks.js:71
+msgid "Leave at 0 to summarize every review on the site, or enter the ID of a specific page/post to only summarize reviews attached to it."
+msgstr ""
+
+#: blocks/rating-summary/block.json
+msgctxt "block title"
+msgid "Rating Summary"
+msgstr ""
+
+#: blocks/rating-summary/block.json
+msgctxt "block description"
+msgid "Shows the average rating and a breakdown by star count."
+msgstr ""
+
+#: blocks/recent-reviews/block.json
+msgctxt "block title"
+msgid "Recent Reviews"
+msgstr ""
+
+#: blocks/recent-reviews/block.json
+msgctxt "block description"
+msgid "Shows the most recently approved reviews."
+msgstr ""

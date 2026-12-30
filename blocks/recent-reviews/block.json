@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "srr/recent-reviews",
+	"title": "Recent Reviews",
+	"description": "Shows the most recently approved reviews.",
+	"category": "widgets",
+	"icon": "star-filled",
+	"textdomain": "star-rating-reviews",
+	"attributes": {
+		"number": {
+			"type": "number",
+			"default": 5
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"render": "file:./render.php",
+	"editorScript": "srr-blocks-editor"
+}
