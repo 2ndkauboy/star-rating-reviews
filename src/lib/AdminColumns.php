@@ -19,6 +19,9 @@ class AdminColumns {
 		add_action( 'admin_menu', [ $this, 'register_submenu' ] );
 		add_filter( 'manage_edit-comments_columns', [ $this, 'add_rating_column' ] );
 		add_action( 'manage_comments_custom_column', [ $this, 'render_rating_column' ], 10, 2 );
+		add_filter( 'manage_edit-comments_sortable_columns', [ $this, 'make_rating_column_sortable' ] );
+		add_action( 'restrict_manage_comments', [ $this, 'render_rating_filter_dropdown' ] );
+		add_action( 'pre_get_comments', [ $this, 'apply_rating_sort_and_filter' ] );
 		add_filter( 'submenu_file', [ $this, 'highlight_reviews_submenu' ] );
 
 		add_filter( 'comments_clauses', [ $this, 'exclude_from_all_comments' ], 10, 2 );
@@ -79,6 +82,67 @@ class AdminColumns {
 		$rating = Helpers::get_rating( $comment_id );
 
 		echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) );
+	}
+
+	/**
+	 * Register the "Rating" column as sortable (clicking its header toggles ascending/descending).
+	 *
+	 * @param array $columns Sortable columns, keyed by column name, valued by the orderby key passed
+	 *                       back in the query string.
+	 *
+	 * @return array
+	 */
+	public function make_rating_column_sortable( $columns ) {
+		$columns['srr_rating'] = 'srr_rating';
+
+		return $columns;
+	}
+
+	/**
+	 * Render a "filter by rating" dropdown above the Reviews list, next to the comment-type dropdown.
+	 */
+	public function render_rating_filter_dropdown() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['comment_type'] ) || SRR_COMMENT_TYPE !== $_GET['comment_type'] ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$selected = isset( $_GET['srr_rating_filter'] ) ? (int) $_GET['srr_rating_filter'] : 0;
+		?>
+		<label for="srr_rating_filter" class="screen-reader-text"><?php esc_html_e( 'Filter by rating', 'star-rating-reviews' ); ?></label>
+		<select name="srr_rating_filter" id="srr_rating_filter">
+			<option value=""><?php esc_html_e( 'All ratings', 'star-rating-reviews' ); ?></option>
+			<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
+				<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $selected, $i ); ?>>
+					<?php echo esc_html( str_repeat( '★', $i ) . str_repeat( '☆', 5 - $i ) ); ?>
+				</option>
+			<?php endfor; ?>
+		</select>
+		<?php
+	}
+
+	/**
+	 * Apply the rating sort order and/or rating filter to the Reviews list query.
+	 *
+	 * @param \WP_Comment_Query $query The comment query, before it runs.
+	 */
+	public function apply_rating_sort_and_filter( $query ) {
+		if ( SRR_COMMENT_TYPE !== ( $query->query_vars['type'] ?? '' ) ) {
+			return;
+		}
+
+		if ( 'srr_rating' === ( $query->query_vars['orderby'] ?? '' ) ) {
+			$query->query_vars['meta_key'] = 'rating'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			$query->query_vars['orderby']  = 'meta_value_num';
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! empty( $_GET['srr_rating_filter'] ) ) {
+			$query->query_vars['meta_key']     = 'rating'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			$query->query_vars['meta_value']   = (int) $_GET['srr_rating_filter']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$query->query_vars['meta_compare'] = '=';
+		}
 	}
 
 	/**

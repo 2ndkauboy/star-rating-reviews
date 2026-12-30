@@ -126,3 +126,11 @@ msgstr "Neueste Bewertungen"
 #: blocks/recent-reviews/block.json
 msgid "Shows the most recently approved reviews."
 msgstr "Zeigt die zuletzt freigegebenen Bewertungen."
+
+#: src/lib/AdminColumns.php:113
+msgid "Filter by rating"
+msgstr "Nach Bewertung filtern"
+
+#: src/lib/AdminColumns.php:115
+msgid "All ratings"
+msgstr "Alle Bewertungen"
