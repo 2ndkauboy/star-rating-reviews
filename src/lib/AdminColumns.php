@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin convenience: a "Reviews" submenu and a rating column on the comments list table
+ * Admin convenience: a "Reviews" submenu, a rating column/edit field, and keeping reviews out of "All Comments"
  *
  * @package SRR
  */
@@ -8,7 +8,7 @@
 namespace SRR;
 
 /**
- * Makes reviews easy to find and moderate in wp-admin.
+ * Makes reviews easy to find and moderate in wp-admin, and keeps them out of the way of regular comments.
  */
 class AdminColumns {
 
@@ -19,6 +19,12 @@ class AdminColumns {
 		add_action( 'admin_menu', [ $this, 'register_submenu' ] );
 		add_filter( 'manage_edit-comments_columns', [ $this, 'add_rating_column' ] );
 		add_action( 'manage_comments_custom_column', [ $this, 'render_rating_column' ], 10, 2 );
+
+		add_filter( 'comments_clauses', [ $this, 'exclude_from_all_comments' ], 10, 2 );
+		add_filter( 'wp_count_comments', [ $this, 'exclude_from_comment_counts' ], 10, 2 );
+
+		add_action( 'add_meta_boxes_comment', [ $this, 'add_rating_meta_box' ] );
+		add_action( 'edit_comment', [ $this, 'save_rating_meta_box' ] );
 	}
 
 	/**
@@ -68,5 +74,157 @@ class AdminColumns {
 		$rating = Helpers::get_rating( $comment_id );
 
 		echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) );
+	}
+
+	/**
+	 * Exclude reviews from the default "All/Mine/Pending/Approved/Spam/Trash" views on the main
+	 * Comments screen, so they only show up under the dedicated "Reviews" submenu. A request that
+	 * explicitly asks for the review type (our own submenu link) is left untouched.
+	 *
+	 * @param string[]         $clauses SQL clauses for the comment query.
+	 * @param \WP_Comment_Query $query   The comment query.
+	 *
+	 * @return string[]
+	 */
+	public function exclude_from_all_comments( $clauses, $query ) {
+		if ( ! is_admin() || 'edit-comments' !== ( get_current_screen()?->id ?? '' ) ) {
+			return $clauses;
+		}
+
+		if ( '' !== (string) $query->query_vars['type'] ) {
+			return $clauses;
+		}
+
+		global $wpdb;
+
+		$clauses['where'] .= $wpdb->prepare( " AND {$wpdb->comments}.comment_type != %s", SRR_COMMENT_TYPE );
+
+		return $clauses;
+	}
+
+	/**
+	 * Keep reviews out of the site-wide comment counts (the "All Comments" screen's status tabs, the
+	 * admin bar bubble, and the "At a Glance" dashboard widget), consistent with excluding them from
+	 * the comments list itself.
+	 *
+	 * @param array|object $counts  Count values, or an empty array to let core compute them.
+	 * @param int          $post_id Post ID, or 0 for the whole site.
+	 *
+	 * @return array|object
+	 */
+	public function exclude_from_comment_counts( $counts, $post_id ) {
+		if ( 0 !== $post_id ) {
+			return $counts;
+		}
+
+		global $wpdb;
+
+		$totals = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT comment_approved, COUNT(*) AS total FROM {$wpdb->comments} WHERE comment_type != %s GROUP BY comment_approved",
+				SRR_COMMENT_TYPE
+			),
+			ARRAY_A
+		);
+
+		$stats = [
+			'approved'            => 0,
+			'awaiting_moderation' => 0,
+			'spam'                => 0,
+			'trash'               => 0,
+			'post-trashed'        => 0,
+		];
+
+		$mapping = [
+			'1'            => 'approved',
+			'0'            => 'awaiting_moderation',
+			'spam'         => 'spam',
+			'trash'        => 'trash',
+			'post-trashed' => 'post-trashed',
+		];
+
+		foreach ( $totals as $row ) {
+			if ( isset( $mapping[ $row['comment_approved'] ] ) ) {
+				$stats[ $mapping[ $row['comment_approved'] ] ] = (int) $row['total'];
+			}
+		}
+
+		$stats['all']            = $stats['approved'] + $stats['awaiting_moderation'];
+		$stats['total_comments']  = $stats['all'] + $stats['spam'];
+		$stats['moderated']      = $stats['awaiting_moderation'];
+		unset( $stats['awaiting_moderation'] );
+
+		return (object) $stats;
+	}
+
+	/**
+	 * Add a meta box for editing a review's star rating to the single-comment edit screen.
+	 *
+	 * @param \WP_Comment $comment Comment being edited.
+	 */
+	public function add_rating_meta_box( $comment ) {
+		if ( SRR_COMMENT_TYPE !== $comment->comment_type ) {
+			return;
+		}
+
+		add_meta_box(
+			'srr-rating',
+			__( 'Rating', 'star-rating-reviews' ),
+			[ $this, 'render_rating_meta_box' ],
+			'comment',
+			'normal',
+			'high'
+		);
+	}
+
+	/**
+	 * Render the rating meta box.
+	 *
+	 * @param \WP_Comment $comment Comment being edited.
+	 */
+	public function render_rating_meta_box( $comment ) {
+		wp_nonce_field( 'srr_edit_rating_' . $comment->comment_ID, 'srr_rating_nonce' );
+
+		$rating = Helpers::get_rating( $comment->comment_ID );
+		?>
+		<p>
+			<label for="srr_rating"><?php esc_html_e( 'Rating', 'star-rating-reviews' ); ?></label>
+			<select name="srr_rating" id="srr_rating">
+				<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
+					<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $rating, $i ); ?>>
+						<?php echo esc_html( str_repeat( '★', $i ) . str_repeat( '☆', 5 - $i ) ); ?>
+					</option>
+				<?php endfor; ?>
+			</select>
+		</p>
+		<?php
+	}
+
+	/**
+	 * Save the edited rating, and invalidate the cached rating summary so the change shows up immediately.
+	 *
+	 * @param int $comment_id Comment ID.
+	 */
+	public function save_rating_meta_box( $comment_id ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! isset( $_POST['srr_rating_nonce'], $_POST['srr_rating'] )
+			|| ! wp_verify_nonce( $_POST['srr_rating_nonce'], 'srr_edit_rating_' . $comment_id ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		) {
+			return;
+		}
+
+		if ( ! current_user_can( 'moderate_comments' ) ) {
+			return;
+		}
+
+		$comment = get_comment( $comment_id );
+
+		if ( ! $comment || SRR_COMMENT_TYPE !== $comment->comment_type ) {
+			return;
+		}
+
+		update_comment_meta( $comment_id, 'rating', ReviewCommentType::sanitize_rating( (int) $_POST['srr_rating'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		RatingSummary::invalidate_for( $comment );
 	}
 }

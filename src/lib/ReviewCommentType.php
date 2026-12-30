@@ -33,7 +33,7 @@ class ReviewCommentType {
 				'type'              => 'integer',
 				'description'       => __( 'Star rating (1-5) given with a review.', 'star-rating-reviews' ),
 				'single'            => true,
-				'sanitize_callback' => [ $this, 'sanitize_rating' ],
+				'sanitize_callback' => [ self::class, 'sanitize_rating' ],
 				'show_in_rest'      => false,
 			]
 		);
@@ -46,7 +46,7 @@ class ReviewCommentType {
 	 *
 	 * @return int
 	 */
-	public function sanitize_rating( $rating ) {
+	public static function sanitize_rating( $rating ) {
 		return max( 1, min( 5, (int) $rating ) );
 	}
 
@@ -109,6 +109,6 @@ class ReviewCommentType {
 
 		$rating = isset( $_POST['rating'] ) ? (int) $_POST['rating'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-		update_comment_meta( $comment_id, 'rating', $this->sanitize_rating( $rating ) );
+		update_comment_meta( $comment_id, 'rating', self::sanitize_rating( $rating ) );
 	}
 }

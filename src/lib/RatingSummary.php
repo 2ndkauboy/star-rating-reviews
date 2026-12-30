@@ -169,9 +169,12 @@ class RatingSummary {
 	/**
 	 * Clear every cached summary scope that could be affected by a given review comment.
 	 *
+	 * Public so other code that changes a review's data (e.g. editing its rating in wp-admin)
+	 * can invalidate the cache too, without needing to know the cache's internal key scheme.
+	 *
 	 * @param \WP_Comment $comment Comment object.
 	 */
-	private static function invalidate_for( $comment ) {
+	public static function invalidate_for( $comment ) {
 		if ( ! ( $comment instanceof \WP_Comment ) || SRR_COMMENT_TYPE !== $comment->comment_type ) {
 			return;
 		}
