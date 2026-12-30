@@ -68,7 +68,7 @@ class StructuredData {
 			'review'          => array_values( array_map( [ $this, 'review_to_schema' ], self::$displayed_reviews ) ),
 		];
 
-		echo '<script type="application/ld+json" id="srr-structured-data">' . wp_json_encode( $data ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<script type="application/ld+json" id="srr-structured-data">' . wp_json_encode( $data, JSON_HEX_TAG ) . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
