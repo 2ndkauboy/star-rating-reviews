@@ -19,6 +19,7 @@ class AdminColumns {
 		add_action( 'admin_menu', [ $this, 'register_submenu' ] );
 		add_filter( 'manage_edit-comments_columns', [ $this, 'add_rating_column' ] );
 		add_action( 'manage_comments_custom_column', [ $this, 'render_rating_column' ], 10, 2 );
+		add_filter( 'submenu_file', [ $this, 'highlight_reviews_submenu' ] );
 
 		add_filter( 'comments_clauses', [ $this, 'exclude_from_all_comments' ], 10, 2 );
 		add_filter( 'wp_count_comments', [ $this, 'exclude_from_comment_counts' ], 10, 2 );
@@ -53,11 +54,15 @@ class AdminColumns {
 			return $columns;
 		}
 
-		$response = array_slice( $columns, 0, 1, true ) +
-			[ 'srr_rating' => __( 'Rating', 'star-rating-reviews' ) ] +
-			array_slice( $columns, 1, null, true );
+		// "In response to" is always the Reviews page here, so it's redundant on this screen.
+		unset( $columns['response'] );
 
-		return $response;
+		$position = array_search( 'comment', array_keys( $columns ), true );
+		$position = false === $position ? count( $columns ) : $position + 1;
+
+		return array_slice( $columns, 0, $position, true ) +
+			[ 'srr_rating' => __( 'Rating', 'star-rating-reviews' ) ] +
+			array_slice( $columns, $position, null, true );
 	}
 
 	/**
@@ -74,6 +79,36 @@ class AdminColumns {
 		$rating = Helpers::get_rating( $comment_id );
 
 		echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) );
+	}
+
+	/**
+	 * Keep the "Reviews" submenu item highlighted (instead of "All Comments") while viewing the
+	 * reviews list or editing a single review comment.
+	 *
+	 * @param string $submenu_file The current submenu file, as WordPress determined it.
+	 *
+	 * @return string
+	 */
+	public function highlight_reviews_submenu( $submenu_file ) {
+		global $pagenow;
+
+		$reviews_submenu_file = 'edit-comments.php?comment_type=' . SRR_COMMENT_TYPE;
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'edit-comments.php' === $pagenow && isset( $_GET['comment_type'] ) && SRR_COMMENT_TYPE === $_GET['comment_type'] ) {
+			return $reviews_submenu_file;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'comment.php' === $pagenow && isset( $_GET['c'] ) ) {
+			$comment = get_comment( (int) $_GET['c'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+			if ( $comment && SRR_COMMENT_TYPE === $comment->comment_type ) {
+				return $reviews_submenu_file;
+			}
+		}
+
+		return $submenu_file;
 	}
 
 	/**
