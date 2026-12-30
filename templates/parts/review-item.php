@@ -24,10 +24,6 @@ $rating = Helpers::get_rating( $review->comment_ID );
 		<?php echo Helpers::render_stars( $rating ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
 
-	<blockquote class="srr-review__text" itemprop="reviewBody">
-		<?php echo wp_kses_post( wpautop( get_comment_text( $review ) ) ); ?>
-	</blockquote>
-
 	<cite class="srr-review__author" itemprop="author" itemscope itemtype="https://schema.org/Person">
 		<span itemprop="name"><?php echo esc_html( get_comment_author( $review ) ); ?></span>
 	</cite>
@@ -36,5 +32,27 @@ $rating = Helpers::get_rating( $review->comment_ID );
 		<?php echo esc_html( get_comment_date( get_option( 'date_format' ), $review ) ); ?>
 	</time>
 
+	<blockquote class="srr-review__text" itemprop="reviewBody">
+		<?php echo wp_kses_post( wpautop( get_comment_text( $review ) ) ); ?>
+	</blockquote>
+
 	<meta itemprop="reviewRating" content="<?php echo esc_attr( $rating ); ?>" />
+
+	<?php
+	$srr_replies = get_comments(
+		[
+			'parent' => $review->comment_ID,
+			'status' => 'approve',
+			'order'  => 'ASC',
+		]
+	);
+	?>
+	<?php foreach ( $srr_replies as $srr_reply ) : ?>
+		<div class="srr-review__reply">
+			<cite class="srr-review__reply-author"><?php echo esc_html( get_comment_author( $srr_reply ) ); ?></cite>
+			<blockquote class="srr-review__reply-text">
+				<?php echo wp_kses_post( wpautop( get_comment_text( $srr_reply ) ) ); ?>
+			</blockquote>
+		</div>
+	<?php endforeach; ?>
 </div>
