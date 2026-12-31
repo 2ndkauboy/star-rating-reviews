@@ -155,6 +155,18 @@ msgstr "Alle Bewertungen"
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
+#. translators: %s: platform name, e.g. "Google Reviews".
+#: templates/parts/review-item.php:48
+#, php-format
+msgid "Review originally published on %s"
+msgstr "Bewertung ursprünglich veröffentlicht auf %s"
+
+#. translators: %1$s: reviewer name, %2$s: platform name, e.g. "Google Reviews".
+#: templates/parts/review-item.php:76
+#, php-format
+msgid "Read the review from %1$s on %2$s"
+msgstr "Lies die Bewertung von %1$s auf %2$s"
+
 #: src/lib/AdminColumns.php:427
 msgid "Category Ratings"
 msgstr "Kategorie-Bewertungen"

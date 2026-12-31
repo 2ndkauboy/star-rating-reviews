@@ -143,11 +143,7 @@ class AdminColumns {
 	 * @return string[]
 	 */
 	private static function get_source_labels() {
-		return [
-			'site'           => __( 'Website', 'star-rating-reviews' ),
-			'google_reviews' => __( 'Google Reviews', 'star-rating-reviews' ),
-			'provenexpert'   => __( 'ProvenExpert', 'star-rating-reviews' ),
-		];
+		return Helpers::get_source_labels();
 	}
 
 	/**

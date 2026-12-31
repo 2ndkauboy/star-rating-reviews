@@ -64,6 +64,59 @@ class Helpers {
 	}
 
 	/**
+	 * Human-readable labels for known `source` meta values.
+	 *
+	 * @return string[]
+	 */
+	public static function get_source_labels() {
+		return [
+			'site'           => __( 'Website', 'star-rating-reviews' ),
+			'google_reviews' => __( 'Google Reviews', 'star-rating-reviews' ),
+			'provenexpert'   => __( 'ProvenExpert', 'star-rating-reviews' ),
+		];
+	}
+
+	/**
+	 * The public profile/listing page to link to for a given `source`, used as a fallback for
+	 * "originally published on" links when a review has no URL of its own.
+	 *
+	 * @param string $source A `source` meta value.
+	 *
+	 * @return string Empty string if the source has no public profile page (e.g. "site").
+	 */
+	public static function get_source_profile_url( $source ) {
+		$urls = [
+			'google_reviews' => 'https://www.google.com/maps/place/Bettina+Pr%C3%BCmmer,+Menschlichkeit+%26+Training/@50.9175945,6.9590691,17z/data=!4m8!3m7!1s0x47bf2446537ca6d7:0xdce77e91ec77c1b7!8m2!3d50.9175911!4d6.961644!9m1!1b1!16s%2Fg%2F1yfjm75vy',
+			'provenexpert'   => 'https://www.provenexpert.com/de-de/bettina-pruemmer-menschlichkeit-training/',
+		];
+
+		return $urls[ $source ] ?? '';
+	}
+
+	/**
+	 * The best available URL to credit a review's original source: the review's own URL if one was
+	 * captured (currently only `google_review_url`, for Google Reviews with text), otherwise the
+	 * source's general public profile page, or '' if the review was submitted directly on the site.
+	 *
+	 * @param int $comment_id Comment ID.
+	 *
+	 * @return string
+	 */
+	public static function get_review_source_url( $comment_id ) {
+		$source = get_comment_meta( $comment_id, 'source', true );
+
+		if ( 'google_reviews' === $source ) {
+			$review_url = get_comment_meta( $comment_id, 'google_review_url', true );
+
+			if ( $review_url ) {
+				return $review_url;
+			}
+		}
+
+		return self::get_source_profile_url( $source );
+	}
+
+	/**
 	 * Render a row of 5 stars (filled/half-filled/empty) for a (possibly fractional) rating.
 	 *
 	 * @param float $rating Rating, 0-5. Rounded to the nearest half star.
