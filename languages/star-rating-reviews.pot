@@ -52,6 +52,22 @@ msgstr ""
 msgid "Rating"
 msgstr ""
 
+#: src/lib/AdminColumns.php:150
+msgid "Source"
+msgstr ""
+
+#: src/lib/AdminColumns.php:128
+msgid "Website"
+msgstr ""
+
+#: src/lib/AdminColumns.php:129
+msgid "Google Reviews"
+msgstr ""
+
+#: src/lib/AdminColumns.php:130
+msgid "ProvenExpert"
+msgstr ""
+
 #: src/lib/AdminColumns.php:131
 msgid "Filter by rating"
 msgstr ""

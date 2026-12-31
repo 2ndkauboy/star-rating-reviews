@@ -20,6 +20,8 @@ class AdminColumns {
 		add_filter( 'manage_edit-comments_columns', [ $this, 'add_rating_column' ] );
 		add_action( 'manage_comments_custom_column', [ $this, 'render_rating_column' ], 10, 2 );
 		add_filter( 'manage_edit-comments_sortable_columns', [ $this, 'make_rating_column_sortable' ] );
+		add_filter( 'manage_edit-comments_columns', [ $this, 'add_source_column' ] );
+		add_action( 'manage_comments_custom_column', [ $this, 'render_source_column' ], 10, 2 );
 		add_action( 'restrict_manage_comments', [ $this, 'render_rating_filter_dropdown' ] );
 		add_action( 'pre_get_comments', [ $this, 'apply_rating_sort_and_filter' ] );
 		add_filter( 'admin_comment_types_dropdown', [ $this, 'add_reviews_to_type_dropdown' ] );
@@ -30,6 +32,25 @@ class AdminColumns {
 
 		add_action( 'add_meta_boxes_comment', [ $this, 'add_rating_meta_box' ] );
 		add_action( 'edit_comment', [ $this, 'save_rating_meta_box' ] );
+
+		add_action( 'admin_head-edit-comments.php', [ $this, 'print_column_widths' ] );
+	}
+
+	/**
+	 * Narrow the "Source" column and keep the "Rating" column's sort-arrow header from wrapping on
+	 * the Reviews list, leaving most of the width for the review text itself.
+	 */
+	public function print_column_widths() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['comment_type'] ) || SRR_COMMENT_TYPE !== $_GET['comment_type'] ) {
+			return;
+		}
+		?>
+		<style>
+			.column-srr_rating { white-space: nowrap; }
+			.column-srr_source { width: 10%; }
+		</style>
+		<?php
 	}
 
 	/**
@@ -114,6 +135,57 @@ class AdminColumns {
 		$columns['srr_rating'] = 'srr_rating';
 
 		return $columns;
+	}
+
+	/**
+	 * Human-readable labels for known `source` meta values.
+	 *
+	 * @return string[]
+	 */
+	private static function get_source_labels() {
+		return [
+			'site'           => __( 'Website', 'star-rating-reviews' ),
+			'google_reviews' => __( 'Google Reviews', 'star-rating-reviews' ),
+			'provenexpert'   => __( 'ProvenExpert', 'star-rating-reviews' ),
+		];
+	}
+
+	/**
+	 * Add a "Source" column to the comments list table, right after "Rating".
+	 *
+	 * @param array $columns Existing columns.
+	 *
+	 * @return array
+	 */
+	public function add_source_column( $columns ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['comment_type'] ) || SRR_COMMENT_TYPE !== $_GET['comment_type'] ) {
+			return $columns;
+		}
+
+		$position = array_search( 'srr_rating', array_keys( $columns ), true );
+		$position = false === $position ? count( $columns ) : $position + 1;
+
+		return array_slice( $columns, 0, $position, true ) +
+			[ 'srr_source' => __( 'Source', 'star-rating-reviews' ) ] +
+			array_slice( $columns, $position, null, true );
+	}
+
+	/**
+	 * Render the "Source" column's content.
+	 *
+	 * @param string $column     Column name.
+	 * @param int    $comment_id Comment ID.
+	 */
+	public function render_source_column( $column, $comment_id ) {
+		if ( 'srr_source' !== $column ) {
+			return;
+		}
+
+		$source = get_comment_meta( $comment_id, 'source', true );
+		$labels = self::get_source_labels();
+
+		echo esc_html( $labels[ $source ] ?? ( $source ?: '—' ) );
 	}
 
 	/**
@@ -303,6 +375,7 @@ class AdminColumns {
 		wp_nonce_field( 'srr_edit_rating_' . $comment->comment_ID, 'srr_rating_nonce' );
 
 		$rating = Helpers::get_rating( $comment->comment_ID );
+		$source = get_comment_meta( $comment->comment_ID, 'source', true );
 		?>
 		<p>
 			<label for="srr_rating"><?php esc_html_e( 'Rating', 'star-rating-reviews' ); ?></label>
@@ -312,6 +385,16 @@ class AdminColumns {
 						<?php echo esc_html( str_repeat( '★', $i ) . str_repeat( '☆', 5 - $i ) ); ?>
 					</option>
 				<?php endfor; ?>
+			</select>
+		</p>
+		<p>
+			<label for="srr_source"><?php esc_html_e( 'Source', 'star-rating-reviews' ); ?></label>
+			<select name="srr_source" id="srr_source">
+				<?php foreach ( self::get_source_labels() as $value => $label ) : ?>
+					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $source, $value ); ?>>
+						<?php echo esc_html( $label ); ?>
+					</option>
+				<?php endforeach; ?>
 			</select>
 		</p>
 		<?php
@@ -341,6 +424,14 @@ class AdminColumns {
 		}
 
 		update_comment_meta( $comment_id, 'rating', ReviewCommentType::sanitize_rating( (int) $_POST['srr_rating'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		if ( isset( $_POST['srr_source'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$source = sanitize_key( wp_unslash( $_POST['srr_source'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+			if ( array_key_exists( $source, self::get_source_labels() ) ) {
+				update_comment_meta( $comment_id, 'source', $source );
+			}
+		}
 
 		RatingSummary::invalidate_for( $comment );
 	}

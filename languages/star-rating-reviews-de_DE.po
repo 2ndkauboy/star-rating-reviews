@@ -26,6 +26,22 @@ msgstr "Bewertungen"
 msgid "Rating"
 msgstr "Bewertung"
 
+#: src/lib/AdminColumns.php:150
+msgid "Source"
+msgstr "Quelle"
+
+#: src/lib/AdminColumns.php:128
+msgid "Website"
+msgstr "Website"
+
+#: src/lib/AdminColumns.php:129
+msgid "Google Reviews"
+msgstr "Google Reviews"
+
+#: src/lib/AdminColumns.php:130
+msgid "ProvenExpert"
+msgstr "ProvenExpert"
+
 #: src/lib/RatingField.php:37
 #: src/lib/RatingField.php:38
 msgid "Your Rating"
