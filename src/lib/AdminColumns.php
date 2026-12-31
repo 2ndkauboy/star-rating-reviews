@@ -37,8 +37,8 @@ class AdminColumns {
 	}
 
 	/**
-	 * Narrow the "Source" column and keep the "Rating" column's sort-arrow header from wrapping on
-	 * the Reviews list, leaving most of the width for the review text itself.
+	 * Keep column headers (e.g. the "Rating" column's sort arrows) from wrapping, and narrow the
+	 * "Source" column, on the Reviews list.
 	 */
 	public function print_column_widths() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -47,7 +47,7 @@ class AdminColumns {
 		}
 		?>
 		<style>
-			.column-srr_rating { white-space: nowrap; }
+			.wp-list-table.comments thead th { white-space: nowrap; }
 			.column-srr_source { width: 10%; }
 		</style>
 		<?php
