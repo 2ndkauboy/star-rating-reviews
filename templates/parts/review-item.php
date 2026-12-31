@@ -51,7 +51,7 @@ $rating = Helpers::get_rating( $review->comment_ID );
 		<div class="srr-review__reply">
 			<cite class="srr-review__reply-author"><?php echo esc_html( get_comment_author( $srr_reply ) ); ?></cite>
 			<blockquote class="srr-review__reply-text">
-				<?php echo wp_kses_post( wpautop( get_comment_text( $srr_reply ) ) ); ?>
+				<?php echo Helpers::make_expandable( wp_kses_post( wpautop( get_comment_text( $srr_reply ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</blockquote>
 		</div>
 	<?php endforeach; ?>
