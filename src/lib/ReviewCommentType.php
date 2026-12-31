@@ -20,6 +20,7 @@ class ReviewCommentType {
 		add_action( 'init', [ $this, 'register_source_meta' ] );
 		add_action( 'init', [ $this, 'register_category_ratings_meta' ] );
 		add_action( 'init', [ $this, 'register_provenexpert_raw_row_meta' ] );
+		add_action( 'init', [ $this, 'register_google_review_url_meta' ] );
 		add_filter( 'preprocess_comment', [ $this, 'preprocess_comment' ] );
 		add_filter( 'pre_comment_approved', [ $this, 'force_pending' ], 10, 2 );
 		add_action( 'comment_post', [ $this, 'save_rating' ], 10, 3 );
@@ -95,6 +96,26 @@ class ReviewCommentType {
 				'description'       => __( 'The original ProvenExpert CSV row a review was imported from, keyed by column name.', 'star-rating-reviews' ),
 				'single'            => true,
 				'sanitize_callback' => [ self::class, 'sanitize_provenexpert_raw_row' ],
+				'show_in_rest'      => false,
+			]
+		);
+	}
+
+	/**
+	 * Register the `google_review_url` comment meta field: the `maps.app.goo.gl` share link for a
+	 * review imported from Google Reviews (obtained via the "Share review" action on Google Maps).
+	 * Only reviews that have text get such a link from Google in the first place; a star-only review
+	 * has no `google_review_url`.
+	 */
+	public function register_google_review_url_meta() {
+		register_meta(
+			'comment',
+			'google_review_url',
+			[
+				'type'              => 'string',
+				'description'       => __( 'The maps.app.goo.gl share link for a review imported from Google Reviews.', 'star-rating-reviews' ),
+				'single'            => true,
+				'sanitize_callback' => 'esc_url_raw',
 				'show_in_rest'      => false,
 			]
 		);
