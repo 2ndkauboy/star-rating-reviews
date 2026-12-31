@@ -82,28 +82,70 @@ class Helpers {
 	}
 
 	/**
-	 * Show only the first paragraph(s) of a block of paragraph-wrapped HTML, with the rest collapsed
-	 * into a native `<details>`/`<summary>` "Show more" disclosure (no JS required).
+	 * Show only the first ~N words of a block of paragraph-wrapped HTML, with the rest collapsed into
+	 * a native `<details>`/`<summary>` "Show more" disclosure (no JS required) — the same word-count
+	 * based truncation WordPress itself uses for post excerpts (`wp_trim_words()`), rather than
+	 * cutting at a fixed number of paragraphs/lines, which wrapped too early for short lines.
 	 *
-	 * @param string $html             HTML already wrapped in `<p>` tags (e.g. via `wpautop()`).
-	 * @param int    $visible_paragraphs Number of leading paragraphs to always show.
+	 * A paragraph that fits entirely within the visible word budget is kept as-is (so any links
+	 * inside it keep working). Only the one paragraph where the cutoff actually falls is rebuilt from
+	 * plain words (so it may lose inline formatting at that exact cut point), with an ellipsis added.
+	 *
+	 * @param string $html          HTML already wrapped in `<p>` tags (e.g. via `wpautop()`).
+	 * @param int    $visible_words Number of leading words to always show.
 	 *
 	 * @return string
 	 */
-	public static function make_expandable( $html, $visible_paragraphs = 1 ) {
+	public static function make_expandable( $html, $visible_words = 30 ) {
 		preg_match_all( '/<p[^>]*>.*?<\/p>/s', $html, $matches );
 		$paragraphs = $matches[0];
 
-		if ( count( $paragraphs ) <= $visible_paragraphs ) {
+		if ( ! $paragraphs ) {
 			return $html;
 		}
 
-		$visible_html = implode( '', array_slice( $paragraphs, 0, $visible_paragraphs ) );
-		$hidden_html  = implode( '', array_slice( $paragraphs, $visible_paragraphs ) );
+		$visible     = [];
+		$hidden      = [];
+		$words_shown = 0;
+		$split_done  = false;
 
-		return $visible_html
+		foreach ( $paragraphs as $paragraph ) {
+			if ( $split_done ) {
+				$hidden[] = $paragraph;
+				continue;
+			}
+
+			$plain_text = wp_strip_all_tags( preg_replace( '/<br\s*\/?>/i', ' ', $paragraph ) );
+			$words      = preg_split( '/\s+/', trim( $plain_text ), -1, PREG_SPLIT_NO_EMPTY );
+
+			$remaining_slots = $visible_words - $words_shown;
+
+			if ( count( $words ) <= $remaining_slots ) {
+				$visible[]    = $paragraph;
+				$words_shown += count( $words );
+				continue;
+			}
+
+			$visible_words_in_p = array_slice( $words, 0, max( 0, $remaining_slots ) );
+			$hidden_words_in_p  = array_slice( $words, max( 0, $remaining_slots ) );
+
+			if ( $visible_words_in_p ) {
+				$visible[] = '<p>' . implode( ' ', $visible_words_in_p ) . '&hellip;</p>';
+			}
+			if ( $hidden_words_in_p ) {
+				$hidden[] = '<p>' . implode( ' ', $hidden_words_in_p ) . '</p>';
+			}
+
+			$split_done = true;
+		}
+
+		if ( ! $hidden ) {
+			return $html;
+		}
+
+		return implode( '', $visible )
 			. '<details class="srr-show-more"><summary>' . esc_html__( 'Show more', 'star-rating-reviews' ) . '</summary>'
-			. $hidden_html
+			. implode( '', $hidden )
 			. '</details>';
 	}
 }

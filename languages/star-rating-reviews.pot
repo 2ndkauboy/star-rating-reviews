@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-31T00:18:47+01:00\n"
+"POT-Creation-Date: 2026-12-31T15:18:53+01:00\n"
 "Project-Id-Version: Star Rating Reviews 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/star-rating-reviews\n"
 "X-Domain: star-rating-reviews\n"
@@ -39,44 +39,45 @@ msgstr ""
 msgid "https://kau-boys.de"
 msgstr ""
 
-#: src/lib/AdminColumns.php:41
-#: src/lib/AdminColumns.php:42
-#: src/lib/AdminColumns.php:60
+#: src/lib/AdminColumns.php:62
+#: src/lib/AdminColumns.php:63
+#: src/lib/AdminColumns.php:81
 #: src/lib/ReviewsPageTemplate.php:33
 msgid "Reviews"
 msgstr ""
 
-#: src/lib/AdminColumns.php:85
-#: src/lib/AdminColumns.php:289
-#: src/lib/AdminColumns.php:308
+#: src/lib/AdminColumns.php:106
+#: src/lib/AdminColumns.php:361
+#: src/lib/AdminColumns.php:381
 msgid "Rating"
 msgstr ""
 
-#: src/lib/AdminColumns.php:150
-msgid "Source"
-msgstr ""
-
-#: src/lib/AdminColumns.php:128
+#: src/lib/AdminColumns.php:147
 msgid "Website"
 msgstr ""
 
-#: src/lib/AdminColumns.php:129
+#: src/lib/AdminColumns.php:148
 msgid "Google Reviews"
 msgstr ""
 
-#: src/lib/AdminColumns.php:130
+#: src/lib/AdminColumns.php:149
 msgid "ProvenExpert"
 msgstr ""
 
-#: src/lib/AdminColumns.php:131
+#: src/lib/AdminColumns.php:170
+#: src/lib/AdminColumns.php:391
+msgid "Source"
+msgstr ""
+
+#: src/lib/AdminColumns.php:203
 msgid "Filter by rating"
 msgstr ""
 
-#: src/lib/AdminColumns.php:133
+#: src/lib/AdminColumns.php:205
 msgid "All ratings"
 msgstr ""
 
-#: src/lib/Helpers.php:105
+#: src/lib/Helpers.php:147
 msgid "Show more"
 msgstr ""
 
@@ -110,15 +111,19 @@ msgstr ""
 msgid "Your review will be checked before it is published."
 msgstr ""
 
-#: src/lib/ReviewCommentType.php:34
+#: src/lib/ReviewCommentType.php:35
 msgid "Star rating (1-5) given with a review."
 msgstr ""
 
-#: src/lib/ReviewCommentType.php:73
+#: src/lib/ReviewCommentType.php:52
+msgid "Where a review came from, e.g. \"site\" or \"google_reviews\"."
+msgstr ""
+
+#: src/lib/ReviewCommentType.php:91
 msgid "Please choose a star rating between 1 and 5 for your review."
 msgstr ""
 
-#: src/lib/ReviewCommentType.php:74
+#: src/lib/ReviewCommentType.php:92
 msgid "Comment Submission Failure"
 msgstr ""
 
