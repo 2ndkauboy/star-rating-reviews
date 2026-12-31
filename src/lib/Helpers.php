@@ -54,31 +54,31 @@ class Helpers {
 	 *
 	 * @param int $comment_id Comment ID.
 	 *
-	 * @return int 0 if no rating is set.
+	 * @return float 0 if no rating is set. Whole for reviews submitted on the site, possibly
+	 *               fractional for imported reviews (e.g. a platform's overall score).
 	 */
 	public static function get_rating( $comment_id ) {
 		$rating = get_comment_meta( $comment_id, 'rating', true );
 
-		return $rating ? (int) $rating : 0;
+		return '' !== $rating ? (float) $rating : 0.0;
 	}
 
 	/**
-	 * Render a row of 5 filled/empty stars for a (possibly fractional) rating.
+	 * Render a row of 5 stars (filled/half-filled/empty) for a (possibly fractional) rating.
 	 *
-	 * @param float $rating Rating, 0-5. A fractional value rounds to the nearest whole star.
+	 * @param float $rating Rating, 0-5. Rounded to the nearest half star.
 	 *
 	 * @return string
 	 */
 	public static function render_stars( $rating ) {
-		$filled = (int) round( $rating );
-		$markup = '';
+		$rounded  = round( $rating * 2 ) / 2;
+		$filled   = (int) floor( $rounded );
+		$has_half = ( $rounded - $filled ) >= 0.5;
+		$empty    = 5 - $filled - ( $has_half ? 1 : 0 );
 
-		for ( $i = 1; $i <= 5; $i++ ) {
-			$class  = $i <= $filled ? 'srr-star--filled' : 'srr-star--empty';
-			$markup .= '<span class="srr-star ' . $class . '" aria-hidden="true">★</span>';
-		}
-
-		return $markup;
+		return str_repeat( '<span class="srr-star srr-star--filled" aria-hidden="true">★</span>', $filled )
+			. ( $has_half ? '<span class="srr-star srr-star--half" aria-hidden="true">★</span>' : '' )
+			. str_repeat( '<span class="srr-star srr-star--empty" aria-hidden="true">★</span>', $empty );
 	}
 
 	/**

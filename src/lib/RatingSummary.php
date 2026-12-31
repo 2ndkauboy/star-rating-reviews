@@ -80,7 +80,9 @@ class RatingSummary {
 				continue;
 			}
 
-			++$breakdown[ $rating ];
+			$bucket = max( 1, min( 5, (int) round( $rating ) ) );
+
+			++$breakdown[ $bucket ];
 			$sum += $rating;
 			++$count;
 		}

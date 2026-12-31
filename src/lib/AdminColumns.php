@@ -118,7 +118,7 @@ class AdminColumns {
 			return;
 		}
 
-		$rating = Helpers::get_rating( $comment_id );
+		$rating = max( 0, min( 5, (int) round( Helpers::get_rating( $comment_id ) ) ) );
 
 		echo esc_html( str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) );
 	}
@@ -229,9 +229,14 @@ class AdminColumns {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( ! empty( $_GET['srr_rating_filter'] ) ) {
+			$selected = (int) $_GET['srr_rating_filter']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+			// Bucket by the nearest whole star, since an imported review's rating can be fractional
+			// (e.g. a platform's overall score), and "Filter by rating" is meant to mean "~N stars".
 			$query->query_vars['meta_key']     = 'rating'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-			$query->query_vars['meta_value']   = (int) $_GET['srr_rating_filter']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$query->query_vars['meta_compare'] = '=';
+			$query->query_vars['meta_value']   = [ $selected - 0.5, $selected + 0.4999 ];
+			$query->query_vars['meta_compare'] = 'BETWEEN';
+			$query->query_vars['meta_type']    = 'DECIMAL(3,2)';
 		}
 	}
 
@@ -367,6 +372,46 @@ class AdminColumns {
 	}
 
 	/**
+	 * The category names used in imported ProvenExpert category ratings, in display order.
+	 *
+	 * @return string[]
+	 */
+	private static function get_category_rating_names() {
+		return [
+			'Quality',
+			'Value',
+			'Services',
+			'Performance',
+			'Methods',
+			'External conditions',
+			'Cost/Benefit',
+		];
+	}
+
+	/**
+	 * Whether this review's overall `rating` should be kept in sync with the average of its
+	 * `category_ratings` scores.
+	 *
+	 * Checking all 77 rows of the 2026-12 ProvenExpert export, the overall rating only ever matched
+	 * that average exactly for reviews from 2021 onwards (0 mismatches); reviews from 2016-2020
+	 * deviate from it by up to 0.43, following some other, unreproducible formula. So only
+	 * ProvenExpert reviews dated 2021 or later get their `rating` recomputed from categories here;
+	 * older ProvenExpert reviews, and reviews from any other source, keep `rating` exactly as stored.
+	 *
+	 * @param \WP_Comment $comment Comment being edited.
+	 * @param string      $source  The comment's `source` meta value.
+	 *
+	 * @return bool
+	 */
+	private static function rating_is_derived_from_categories( $comment, $source ) {
+		if ( 'provenexpert' !== $source ) {
+			return false;
+		}
+
+		return ( (int) substr( $comment->comment_date, 0, 4 ) ) >= 2021;
+	}
+
+	/**
 	 * Render the rating meta box.
 	 *
 	 * @param \WP_Comment $comment Comment being edited.
@@ -374,19 +419,12 @@ class AdminColumns {
 	public function render_rating_meta_box( $comment ) {
 		wp_nonce_field( 'srr_edit_rating_' . $comment->comment_ID, 'srr_rating_nonce' );
 
-		$rating = Helpers::get_rating( $comment->comment_ID );
-		$source = get_comment_meta( $comment->comment_ID, 'source', true );
+		$rating            = Helpers::get_rating( $comment->comment_ID );
+		$source            = get_comment_meta( $comment->comment_ID, 'source', true );
+		$category_ratings  = get_comment_meta( $comment->comment_ID, 'category_ratings', true );
+		$category_ratings  = is_array( $category_ratings ) ? $category_ratings : [];
+		$recompute_rating  = self::rating_is_derived_from_categories( $comment, $source );
 		?>
-		<p>
-			<label for="srr_rating"><?php esc_html_e( 'Rating', 'star-rating-reviews' ); ?></label>
-			<select name="srr_rating" id="srr_rating">
-				<?php for ( $i = 5; $i >= 1; $i-- ) : ?>
-					<option value="<?php echo esc_attr( $i ); ?>" <?php selected( $rating, $i ); ?>>
-						<?php echo esc_html( str_repeat( '★', $i ) . str_repeat( '☆', 5 - $i ) ); ?>
-					</option>
-				<?php endfor; ?>
-			</select>
-		</p>
 		<p>
 			<label for="srr_source"><?php esc_html_e( 'Source', 'star-rating-reviews' ); ?></label>
 			<select name="srr_source" id="srr_source">
@@ -397,6 +435,148 @@ class AdminColumns {
 				<?php endforeach; ?>
 			</select>
 		</p>
+		<p>
+			<label for="srr_rating"><?php esc_html_e( 'Rating', 'star-rating-reviews' ); ?></label>
+			<input
+				type="number"
+				id="srr_rating"
+				name="srr_rating"
+				value="<?php echo esc_attr( $rating ); ?>"
+				min="1"
+				max="5"
+				step="0.01"
+				readonly
+			/>
+		</p>
+		<div
+			id="srr-category-ratings"
+			data-recompute-rating="<?php echo $recompute_rating ? '1' : '0'; ?>"
+			<?php echo 'provenexpert' === $source ? '' : 'style="display:none;"'; ?>
+		>
+			<p><strong><?php esc_html_e( 'Category Ratings', 'star-rating-reviews' ); ?></strong></p>
+			<?php foreach ( self::get_category_rating_names() as $category ) : ?>
+				<?php $has_sub = ! empty( $category_ratings[ $category ]['sub'] ); ?>
+				<div class="srr-category-rating-row">
+					<label for="srr_category_rating_<?php echo esc_attr( sanitize_title( $category ) ); ?>">
+						<?php echo esc_html__( $category, 'star-rating-reviews' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?>
+					</label>
+					<input
+						type="number"
+						class="srr-category-rating-input"
+						id="srr_category_rating_<?php echo esc_attr( sanitize_title( $category ) ); ?>"
+						name="srr_category_ratings[<?php echo esc_attr( $category ); ?>]"
+						value="<?php echo esc_attr( $category_ratings[ $category ]['score'] ?? '' ); ?>"
+						<?php if ( $has_sub ) : ?>
+							min="0"
+							max="5"
+							step="0.01"
+							readonly
+						<?php else : ?>
+							min="1"
+							max="5"
+							step="1"
+						<?php endif; ?>
+					/>
+					<?php if ( $has_sub ) : ?>
+						<details>
+							<summary><?php esc_html_e( 'Sub-categories', 'star-rating-reviews' ); ?></summary>
+							<?php foreach ( $category_ratings[ $category ]['sub'] as $sub_category => $sub_score ) : ?>
+								<p>
+									<label for="srr_sub_rating_<?php echo esc_attr( sanitize_title( $category . '-' . $sub_category ) ); ?>">
+										<?php echo esc_html__( $sub_category, 'star-rating-reviews' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?>
+									</label>
+									<input
+										type="number"
+										class="srr-sub-rating-input"
+										id="srr_sub_rating_<?php echo esc_attr( sanitize_title( $category . '-' . $sub_category ) ); ?>"
+										data-category="<?php echo esc_attr( $category ); ?>"
+										name="srr_category_sub_ratings[<?php echo esc_attr( $category ); ?>][<?php echo esc_attr( $sub_category ); ?>]"
+										value="<?php echo esc_attr( $sub_score ); ?>"
+										min="1"
+										max="5"
+										step="1"
+									/>
+								</p>
+							<?php endforeach; ?>
+						</details>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<script>
+			( function () {
+				var sourceField       = document.getElementById( 'srr_source' );
+				var categoryRatings   = document.getElementById( 'srr-category-ratings' );
+				var ratingField       = document.getElementById( 'srr_rating' );
+
+				if ( ! sourceField || ! categoryRatings ) {
+					return;
+				}
+
+				var recomputeRating = '1' === categoryRatings.getAttribute( 'data-recompute-rating' );
+
+				sourceField.addEventListener( 'change', function () {
+					categoryRatings.style.display = 'provenexpert' === sourceField.value ? '' : 'none';
+				} );
+
+				var categoryInputs = categoryRatings.querySelectorAll( '.srr-category-rating-input' );
+
+				function updateOverallRating() {
+					if ( ! recomputeRating || ! ratingField ) {
+						return;
+					}
+
+					var sum   = 0;
+					var count = 0;
+
+					categoryInputs.forEach( function ( categoryInput ) {
+						if ( '' !== categoryInput.value ) {
+							sum += parseFloat( categoryInput.value );
+							count++;
+						}
+					} );
+
+					if ( count > 0 ) {
+						ratingField.value = ( sum / count ).toFixed( 2 );
+					}
+				}
+
+				if ( recomputeRating ) {
+					categoryInputs.forEach( function ( categoryInput ) {
+						categoryInput.addEventListener( 'input', updateOverallRating );
+					} );
+				}
+
+				var subInputs = categoryRatings.querySelectorAll( '.srr-sub-rating-input' );
+
+				subInputs.forEach( function ( subInput ) {
+					subInput.addEventListener( 'input', function () {
+						var category     = subInput.getAttribute( 'data-category' );
+						var categorySubs = categoryRatings.querySelectorAll(
+							'.srr-sub-rating-input[data-category="' + category + '"]'
+						);
+						var scoreInput = document.getElementById(
+							'srr_category_rating_' + category.toLowerCase().replace( /[^a-z0-9]+/g, '-' ).replace( /(^-|-$)/g, '' )
+						);
+						var sum   = 0;
+						var count = 0;
+
+						categorySubs.forEach( function ( categorySub ) {
+							if ( '' !== categorySub.value ) {
+								sum += parseFloat( categorySub.value );
+								count++;
+							}
+						} );
+
+						if ( scoreInput && count > 0 ) {
+							scoreInput.value = ( sum / count ).toFixed( 2 );
+						}
+
+						updateOverallRating();
+					} );
+				} );
+			} )();
+		</script>
 		<?php
 	}
 
@@ -423,13 +603,63 @@ class AdminColumns {
 			return;
 		}
 
-		update_comment_meta( $comment_id, 'rating', ReviewCommentType::sanitize_rating( (int) $_POST['srr_rating'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		update_comment_meta( $comment_id, 'rating', ReviewCommentType::sanitize_rating( (float) $_POST['srr_rating'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+		$source = '';
 
 		if ( isset( $_POST['srr_source'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$source = sanitize_key( wp_unslash( $_POST['srr_source'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 			if ( array_key_exists( $source, self::get_source_labels() ) ) {
 				update_comment_meta( $comment_id, 'source', $source );
+			}
+		}
+
+		if ( 'provenexpert' === $source && isset( $_POST['srr_category_ratings'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$posted_ratings     = wp_unslash( $_POST['srr_category_ratings'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$posted_sub_ratings = isset( $_POST['srr_category_sub_ratings'] ) ? wp_unslash( $_POST['srr_category_sub_ratings'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$existing_ratings   = get_comment_meta( $comment_id, 'category_ratings', true );
+			$existing_ratings   = is_array( $existing_ratings ) ? $existing_ratings : [];
+			$category_ratings   = [];
+
+			foreach ( self::get_category_rating_names() as $category ) {
+				if ( ! isset( $posted_ratings[ $category ] ) || '' === $posted_ratings[ $category ] ) {
+					continue;
+				}
+
+				$sub = [];
+
+				if ( ! empty( $posted_sub_ratings[ $category ] ) && is_array( $posted_sub_ratings[ $category ] ) ) {
+					foreach ( $posted_sub_ratings[ $category ] as $sub_category => $sub_score ) {
+						if ( '' !== $sub_score ) {
+							$sub[ $sub_category ] = (float) $sub_score;
+						}
+					}
+				}
+
+				if ( $sub ) {
+					// The score is derived from the sub-category breakdown rather than edited
+					// directly, so it always stays consistent with it.
+					$score = array_sum( $sub ) / count( $sub );
+				} else {
+					$score = (float) $posted_ratings[ $category ];
+				}
+
+				// ProvenExpert itself only ever shows two decimal places (e.g. 4.63).
+				$score = round( $score, 2 );
+
+				$category_ratings[ $category ] = [
+					'score' => $score,
+					'sub'   => $sub,
+				];
+			}
+
+			update_comment_meta( $comment_id, 'category_ratings', ReviewCommentType::sanitize_category_ratings( $category_ratings ) );
+
+			if ( self::rating_is_derived_from_categories( $comment, $source ) && $category_ratings ) {
+				$overall = array_sum( array_column( $category_ratings, 'score' ) ) / count( $category_ratings );
+
+				update_comment_meta( $comment_id, 'rating', ReviewCommentType::sanitize_rating( $overall ) );
 			}
 		}
 

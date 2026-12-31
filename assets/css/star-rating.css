@@ -27,11 +27,31 @@
 
 .srr-review {
 	margin-bottom: 2em;
+	padding-bottom: 2em;
+	border-bottom: 1px dotted #ccc;
+}
+
+.srr-review:last-child {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: none;
 }
 
 .srr-review__author {
 	display: block;
 	font-weight: bold;
+	border-bottom: none;
+}
+
+.srr-review__reply {
+	margin-left: 2em;
+	margin-top: 1em;
+}
+
+.srr-review__reply-author {
+	display: block;
+	font-weight: bold;
+	border-bottom: none;
 }
 
 .srr-review__date {
@@ -46,6 +66,22 @@
 
 .srr-star--empty {
 	color: #ccc;
+}
+
+.srr-star--half {
+	position: relative;
+	display: inline-block;
+	color: #ccc;
+}
+
+.srr-star--half::before {
+	content: "★";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 50%;
+	overflow: hidden;
+	color: #e4b429;
 }
 
 .srr-rating-summary {

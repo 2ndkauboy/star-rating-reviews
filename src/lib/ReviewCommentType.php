@@ -18,6 +18,8 @@ class ReviewCommentType {
 	public function init() {
 		add_action( 'init', [ $this, 'register_rating_meta' ] );
 		add_action( 'init', [ $this, 'register_source_meta' ] );
+		add_action( 'init', [ $this, 'register_category_ratings_meta' ] );
+		add_action( 'init', [ $this, 'register_provenexpert_raw_row_meta' ] );
 		add_filter( 'preprocess_comment', [ $this, 'preprocess_comment' ] );
 		add_filter( 'pre_comment_approved', [ $this, 'force_pending' ], 10, 2 );
 		add_action( 'comment_post', [ $this, 'save_rating' ], 10, 3 );
@@ -25,14 +27,18 @@ class ReviewCommentType {
 
 	/**
 	 * Register the `rating` comment meta field.
+	 *
+	 * For ProvenExpert imports, `rating` is always taken as-is from the CSV's `Gesamtbewertung`
+	 * column and never (re)computed from `category_ratings` — it is NOT reliably the average of the
+	 * parent-category scores. See bin/import-provenexpert-reviews.php for the data behind that.
 	 */
 	public function register_rating_meta() {
 		register_meta(
 			'comment',
 			'rating',
 			[
-				'type'              => 'integer',
-				'description'       => __( 'Star rating (1-5) given with a review.', 'star-rating-reviews' ),
+				'type'              => 'number',
+				'description'       => __( 'Star rating (1-5) given with a review. Whole numbers for reviews submitted on the site, possibly fractional for imported reviews (e.g. a platform\'s overall score).', 'star-rating-reviews' ),
 				'single'            => true,
 				'sanitize_callback' => [ self::class, 'sanitize_rating' ],
 				'show_in_rest'      => false,
@@ -58,14 +64,115 @@ class ReviewCommentType {
 	}
 
 	/**
+	 * Register the `category_ratings` comment meta field.
+	 */
+	public function register_category_ratings_meta() {
+		register_meta(
+			'comment',
+			'category_ratings',
+			[
+				'type'              => 'array',
+				'description'       => __( 'Per-category star ratings, e.g. imported from a review platform.', 'star-rating-reviews' ),
+				'single'            => true,
+				'sanitize_callback' => [ self::class, 'sanitize_category_ratings' ],
+				'show_in_rest'      => false,
+			]
+		);
+	}
+
+	/**
+	 * Register the `provenexpert_raw_row` comment meta field: the whole original CSV row, keyed by
+	 * column name (see ProvenExpertCsv::get_header()), stored as-is for reviews imported from
+	 * ProvenExpert. This lets `rating` and `category_ratings` be re-derived later without needing
+	 * the original CSV export file again (see bin/verify-provenexpert-imports.php).
+	 */
+	public function register_provenexpert_raw_row_meta() {
+		register_meta(
+			'comment',
+			'provenexpert_raw_row',
+			[
+				'type'              => 'array',
+				'description'       => __( 'The original ProvenExpert CSV row a review was imported from, keyed by column name.', 'star-rating-reviews' ),
+				'single'            => true,
+				'sanitize_callback' => [ self::class, 'sanitize_provenexpert_raw_row' ],
+				'show_in_rest'      => false,
+			]
+		);
+	}
+
+	/**
+	 * Make sure a `provenexpert_raw_row` value is a flat array of strings.
+	 *
+	 * @param mixed $row Raw `[ column => value ]` map.
+	 *
+	 * @return array
+	 */
+	public static function sanitize_provenexpert_raw_row( $row ) {
+		if ( ! is_array( $row ) ) {
+			return [];
+		}
+
+		$sanitized = [];
+
+		foreach ( $row as $column => $value ) {
+			$sanitized[ sanitize_text_field( $column ) ] = is_scalar( $value ) ? (string) $value : '';
+		}
+
+		return $sanitized;
+	}
+
+	/**
+	 * Clamp a set of category ratings to the 0-5 range.
+	 *
+	 * @param mixed $ratings Raw `[ category => [ 'score' => float, 'sub' => [ subcategory => float ] ] ]` map.
+	 *                       Also accepts the older flat `[ category => float ]` shape for backward compatibility.
+	 *
+	 * @return array
+	 */
+	public static function sanitize_category_ratings( $ratings ) {
+		if ( ! is_array( $ratings ) ) {
+			return [];
+		}
+
+		$sanitized = [];
+
+		foreach ( $ratings as $category => $data ) {
+			$category = sanitize_text_field( $category );
+
+			if ( ! is_array( $data ) ) {
+				$sanitized[ $category ] = [
+					'score' => max( 0, min( 5, (float) $data ) ),
+					'sub'   => [],
+				];
+				continue;
+			}
+
+			$sub = [];
+
+			if ( isset( $data['sub'] ) && is_array( $data['sub'] ) ) {
+				foreach ( $data['sub'] as $sub_category => $sub_score ) {
+					$sub[ sanitize_text_field( $sub_category ) ] = max( 0, min( 5, (float) $sub_score ) );
+				}
+			}
+
+			$sanitized[ $category ] = [
+				'score' => isset( $data['score'] ) ? max( 0, min( 5, (float) $data['score'] ) ) : 0.0,
+				'sub'   => $sub,
+			];
+		}
+
+		return $sanitized;
+	}
+
+	/**
 	 * Clamp a rating value to the 1-5 range.
 	 *
 	 * @param mixed $rating Raw rating value.
 	 *
-	 * @return int
+	 * @return float
 	 */
 	public static function sanitize_rating( $rating ) {
-		return max( 1, min( 5, (int) $rating ) );
+		return round( max( 1.0, min( 5.0, (float) $rating ) ), 2 );
 	}
 
 	/**

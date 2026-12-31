@@ -154,3 +154,262 @@ msgstr "Alle Bewertungen"
 #: src/lib/Helpers.php:113
 msgid "Show more"
 msgstr "Mehr anzeigen"
+
+#: src/lib/AdminColumns.php:427
+msgid "Category Ratings"
+msgstr "Kategorie-Bewertungen"
+
+#: src/lib/AdminColumns.php:446
+msgid "Sub-categories"
+msgstr "Unterkategorien"
+
+#. Top-level ProvenExpert category names (also used as `category_ratings` meta keys, in English).
+#: src/lib/AdminColumns.php:432
+msgid "Quality"
+msgstr "Qualität"
+
+#: src/lib/AdminColumns.php:432
+msgid "Value"
+msgstr "Nutzen"
+
+#: src/lib/AdminColumns.php:432
+msgid "Services"
+msgstr "Leistungen"
+
+#: src/lib/AdminColumns.php:432
+msgid "Performance"
+msgstr "Durchführung"
+
+#: src/lib/AdminColumns.php:432
+msgid "Methods"
+msgstr "Methodik"
+
+#: src/lib/AdminColumns.php:432
+msgid "External conditions"
+msgstr "Rahmenbedingungen"
+
+#: src/lib/AdminColumns.php:432
+msgid "Cost/Benefit"
+msgstr "Aufwand / Nutzen"
+
+#. Sub-category names under "Quality" (also used as `category_ratings[category]['sub']` meta keys).
+#: src/lib/AdminColumns.php:450
+msgid "Professionalism"
+msgstr "Professionalität"
+
+#: src/lib/AdminColumns.php:450
+msgid "Learning success"
+msgstr "Lernerfolg"
+
+#: src/lib/AdminColumns.php:450
+msgid "Problem solving expertise"
+msgstr "Lösungskompetenz"
+
+#: src/lib/AdminColumns.php:450
+msgid "Customer focus"
+msgstr "Kundenorientierung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Creative impulse"
+msgstr "Kreative Impulse"
+
+#: src/lib/AdminColumns.php:450
+msgid "Customer satisfaction"
+msgstr "Kundenzufriedenheit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Sustainability"
+msgstr "Nachhaltigkeit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Customer loyalty"
+msgstr "Kundentreue"
+
+#. Sub-category names under "Value".
+#: src/lib/AdminColumns.php:450
+msgid "Knowledge transfer"
+msgstr "Wissensvermittlung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Topics covered"
+msgstr "Themenabdeckung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Productivity"
+msgstr "Produktivität"
+
+#: src/lib/AdminColumns.php:450
+msgid "Competence development"
+msgstr "Kompetenzaufbau"
+
+#: src/lib/AdminColumns.php:450
+msgid "Practical relevance"
+msgstr "Praxisbezug"
+
+#: src/lib/AdminColumns.php:450
+msgid "Counselling"
+msgstr "Beratung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Problem solving"
+msgstr "Lösungswege"
+
+#: src/lib/AdminColumns.php:450
+msgid "Support"
+msgstr "Unterstützung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Bond of trust"
+msgstr "Vertrauensverhältnis"
+
+#: src/lib/AdminColumns.php:450
+msgid "Additional services"
+msgstr "Zusatzleistungen"
+
+#. Sub-category names under "Services".
+#: src/lib/AdminColumns.php:450
+msgid "Expertise"
+msgstr "Fachkompetenz"
+
+#: src/lib/AdminColumns.php:450
+msgid "Theory & Practice"
+msgstr "Theorie & Praxis"
+
+#: src/lib/AdminColumns.php:450
+msgid "Holistic approach"
+msgstr "Ganzheitlichkeit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Engagement"
+msgstr "Engagement"
+
+#: src/lib/AdminColumns.php:450
+msgid "Professional demeanour"
+msgstr "Persönliches Auftreten"
+
+#: src/lib/AdminColumns.php:450
+msgid "Ability to relate"
+msgstr "Einfühlungsvermögen"
+
+#: src/lib/AdminColumns.php:450
+msgid "Ability to motivate"
+msgstr "Motivationsvermögen"
+
+#: src/lib/AdminColumns.php:450
+msgid "Diligence"
+msgstr "Gewissenhaftigkeit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Monitoring success"
+msgstr "Lernerfolgskontrolle"
+
+#: src/lib/AdminColumns.php:450
+msgid "Performance evaluation"
+msgstr "Leistungsbewertung"
+
+#. Sub-category names under "Performance".
+#: src/lib/AdminColumns.php:450
+msgid "Presentation"
+msgstr "Präsentation"
+
+#: src/lib/AdminColumns.php:450
+msgid "Raising awareness"
+msgstr "Sensibilisierung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Verifiability"
+msgstr "Überprüfbarkeit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Communication"
+msgstr "Kommunikation"
+
+#: src/lib/AdminColumns.php:450
+msgid "Clarification"
+msgstr "Veranschaulichung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Time management"
+msgstr "Zeitmanagement"
+
+#: src/lib/AdminColumns.php:450
+msgid "Programme scope"
+msgstr "Inhaltlicher Umfang"
+
+#: src/lib/AdminColumns.php:450
+msgid "Programme duration"
+msgstr "Zeitlicher Umfang"
+
+#: src/lib/AdminColumns.php:450
+msgid "Learning pace"
+msgstr "Lerntempo"
+
+#: src/lib/AdminColumns.php:450
+msgid "Level of difficulty"
+msgstr "Schwierigkeitsgrad"
+
+#. Sub-category names under "Methods".
+#: src/lib/AdminColumns.php:450
+msgid "Structure"
+msgstr "Strukturiertheit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Techniques"
+msgstr "Methoden"
+
+#: src/lib/AdminColumns.php:450
+msgid "Teaching aids"
+msgstr "Lehrmittel"
+
+#: src/lib/AdminColumns.php:450
+msgid "Motivation"
+msgstr "Mobilisierung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Learning environment"
+msgstr "Lernatmosphäre"
+
+#: src/lib/AdminColumns.php:450
+msgid "Moderating"
+msgstr "Moderation"
+
+#: src/lib/AdminColumns.php:450
+msgid "Setting goals"
+msgstr "Ergebnisorientierung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Leadership"
+msgstr "Leitungsfähigkeit"
+
+#: src/lib/AdminColumns.php:450
+msgid "Quality assurance"
+msgstr "Qualitätssicherung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Flexibility"
+msgstr "Flexibilität"
+
+#. Sub-category names under "External conditions".
+#: src/lib/AdminColumns.php:450
+msgid "Organisation"
+msgstr "Organisation"
+
+#: src/lib/AdminColumns.php:450
+msgid "Follow-up"
+msgstr "Nachbetreuung"
+
+#: src/lib/AdminColumns.php:450
+msgid "Group dynamics"
+msgstr "Teilnehmergruppe"
+
+#: src/lib/AdminColumns.php:450
+msgid "Class location"
+msgstr "Veranstaltungsort"
+
+#: src/lib/AdminColumns.php:450
+msgid "Premises"
+msgstr "Räumlichkeiten"
+
+#: src/lib/AdminColumns.php:450
+msgid "Equipment"
+msgstr "Ausstattung"
