@@ -17,6 +17,7 @@ class ReviewCommentType {
 	 */
 	public function init() {
 		add_action( 'init', [ $this, 'register_rating_meta' ] );
+		add_action( 'init', [ $this, 'register_source_meta' ] );
 		add_filter( 'preprocess_comment', [ $this, 'preprocess_comment' ] );
 		add_filter( 'pre_comment_approved', [ $this, 'force_pending' ], 10, 2 );
 		add_action( 'comment_post', [ $this, 'save_rating' ], 10, 3 );
@@ -34,6 +35,23 @@ class ReviewCommentType {
 				'description'       => __( 'Star rating (1-5) given with a review.', 'star-rating-reviews' ),
 				'single'            => true,
 				'sanitize_callback' => [ self::class, 'sanitize_rating' ],
+				'show_in_rest'      => false,
+			]
+		);
+	}
+
+	/**
+	 * Register the `source` comment meta field.
+	 */
+	public function register_source_meta() {
+		register_meta(
+			'comment',
+			'source',
+			[
+				'type'              => 'string',
+				'description'       => __( 'Where a review came from, e.g. "site" or "google_reviews".', 'star-rating-reviews' ),
+				'single'            => true,
+				'sanitize_callback' => 'sanitize_key',
 				'show_in_rest'      => false,
 			]
 		);
@@ -110,5 +128,6 @@ class ReviewCommentType {
 		$rating = isset( $_POST['rating'] ) ? (int) $_POST['rating'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		update_comment_meta( $comment_id, 'rating', self::sanitize_rating( $rating ) );
+		update_comment_meta( $comment_id, 'source', 'site' );
 	}
 }
